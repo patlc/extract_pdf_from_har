@@ -2,7 +2,48 @@ import json
 import base64
 import re
 from pathlib import Path
+import glob
+from typing import List
 
+
+def collect_har_files(path_or_glob, validate: bool = True) -> List[Path]:
+    """
+    Given a single file path, a directory, or a glob pattern, return a sorted list
+    of pathlib.Path objects for all matching .har files.
+
+    If validate is True (default) each file is opened and parsed as JSON and only
+    files that successfully parse and look like a HAR (top-level dict with
+    log.entries) are returned.
+    """
+    p = Path(path_or_glob)
+    candidates = []
+
+    if p.exists():
+        if p.is_file():
+            candidates = [p]
+        elif p.is_dir():
+            candidates = [f for f in p.rglob("*") if f.is_file() and f.suffix.lower() == ".har"]
+    else:
+        matches = [Path(m) for m in glob.glob(str(path_or_glob), recursive=True)]
+        candidates = [m for m in matches if m.is_file() and m.suffix.lower() == ".har"]
+
+    result: List[Path] = []
+    for f in sorted(candidates):
+        if not f.suffix.endswith(".har"):
+            continue
+        if not validate:
+            result.append(f)
+            continue
+        try:
+            with f.open("r", encoding="utf-8") as fh:
+                data = json.load(fh)
+            if isinstance(data, dict) and "log" in data and isinstance(data["log"], dict) and "entries" in data["log"]:
+                result.append(f)
+        except Exception:
+            # skip files that aren't valid JSON HARs
+            continue
+
+    return result
 
 
 def get_har_file_path(har_file) -> object:
