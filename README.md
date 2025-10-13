@@ -1,42 +1,26 @@
-# My CLI App
+# Extract PDF file from a HAR file.
 
-My CLI App is a command line interface application built in Python. This project serves as a template for creating command line applications with a modular structure.
+If you need to know what this does than perhaps you don't need it.
 
 ## Features
 
-- Easy to extend with new commands
-- Unit tests for command functionality
-- Configurable via `pyproject.toml`
+Freedom.
 
 ## Installation
 
-To install the required dependencies, run:
-
-```
-pip install -r requirements.txt
-```
+Just clone the repo.
 
 ## Usage
 
 To run the command line application, use the following command:
 
 ```
-python -m mycli.cli
-```
-
-You can then enter commands as specified in the application.
-
-## Running Tests
-
-To run the unit tests, execute:
-
-```
-pytest tests/test_cli.py
+uv run --no-project harPdfExtractor.py <your har file>
 ```
 
 ## Contributing
 
-Contributions are welcome! Please open an issue or submit a pull request for any enhancements or bug fixes.
+Let's not do that okay?
 
 ## License
 
