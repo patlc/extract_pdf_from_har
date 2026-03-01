@@ -1,3 +1,8 @@
+#local files
+**/*.pdf
+**/*.har
+**/output*
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]

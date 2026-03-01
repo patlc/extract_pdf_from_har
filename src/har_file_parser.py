@@ -42,7 +42,7 @@ def collect_har_files(path_or_glob, validate: bool = True) -> List[Path]:
         except Exception:
             # skip files that aren't valid JSON HARs
             continue
-
+    print(f"Found {len(result)} valid HAR file(s) matching '{path_or_glob}'")
     return result
 
 
@@ -60,12 +60,14 @@ def get_pdf_requests(har_file_path, pdf_url):
     with open(har_file_path, 'r', encoding='utf-8') as f:
         har_data = json.load(f)
         for entry in har_data['log']['entries']:
+            print(entry['request']['url'])
             # Find all entries with the matching PDF URL
             if entry['request']['url'].startswith(pdf_url):
                 # Check for the Range header to identify chunked requests
                 range_header = next((h for h in entry['request']['headers'] if h['name'].lower() == 'range'), None)
                 if range_header:
                     requests.append(entry)
+    print(f"Found {len(requests)} requests for PDF URL '{pdf_url}' in HAR file '{har_file_path}'")
     return requests
 
 def extract_byte_range(range_string):
@@ -122,10 +124,13 @@ def get_list_of_all_pdfs_in_har(har_file_path) -> list:
     with open(har_file_path, 'r', encoding='utf-8') as f:
         har_data = json.load(f)
         for entry in har_data['log']['entries']:
+            print(entry['request']['url'])
             # Find all entries with the matching PDF URL
-            if entry['request']['url'].endswith('.pdf'):
-                if entry['request']['url'] not in pdfs:
-                    pdfs.append(entry['request']['url'])
+            range_header = next((h for h in entry['request']['headers'] if h['name'].lower() == 'range'), None)
+            if range_header is not None:
+                if entry['request']['url'].count('.pdf') > 0:
+                    if entry['request']['url'] not in pdfs:
+                        pdfs.append(entry['request']['url'])
     return pdfs
 
 
@@ -134,19 +139,4 @@ def get_pdf_files_from_har(har_file_path, pdf_url, output_path):
     pdf_requests = get_pdf_requests(har_file_path, pdf_url)
     sorted_chunks = decode_and_sort_chunks(pdf_requests)
     assemble_pdf(sorted_chunks, output_path)
-
-# Example of full script usage
-# har_file = 'your_capture.har'
-# pdf_url = 'https://example.com/document.pdf'
-# output_file = 'reconstructed.pdf'
-
-# # 1. Get all the requests for the PDF
-# pdf_requests = get_pdf_requests(har_file, pdf_url)
-
-# # 2. Decode and sort the data from each chunk
-# sorted_chunks = decode_and_sort_chunks(pdf_requests)
-
-# # 3. Assemble and save the PDF
-# assemble_pdf(sorted_chunks, output_file)
-# print(f"PDF successfully reconstructed as '{output_file}'")
-
+    print(f"PDF successfully reconstructed as '{output_path}'")
